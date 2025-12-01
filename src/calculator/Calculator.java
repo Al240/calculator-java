@@ -8,6 +8,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.layout.GridPane;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Button;
+import javafx.scene.control.ToggleButton;
 import javafx.stage.Stage;
 
 /**
@@ -31,17 +32,28 @@ public class Calculator extends Application {
 
     // Other buttons
     private Button clearBtn, txtBtn;
+    private ToggleButton reImBtn;
 
     // Buttons labels
     private final String[] btnLabels = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "+", "-", "*", "/", "**",
-            "=", "sqrt", "ln", "x!", "1/x", "+/-", "MC", "MR", "M+", "M-", "AC", "txt"};
+            "=", "sqrt", "ln", "x!", "1/x", "+/-", "MC", "MR", "M+", "M-", "AC", "txt", "a+bi"};
+    
+    // Button size
+    private final int BTN_WIDTH = 50;
+    private final int BTN_HEIGHT = 25;
 
     // textField number flag, true if existing, unoperated number is in the field
     private boolean numPresent = false;
+    // Imaginary support mode flag (default off)
+    private boolean imaginaryOn = false;
     // Operands and memory
     private double x1 = 0;
+    private double x1_i = 0;
     private double x2 = 0;
+    private double x2_i = 0;
+    private boolean ansIm = false; // Imaginary flag for answer
     private double mem = 0;
+    private boolean memIm = false; // Imaginary flag for memory
     // Current operator
     private String currOp = "";
 
@@ -58,63 +70,65 @@ public class Calculator extends Application {
         textField = new TextField();
         textField.setText("0");
 
-        // Create buttons (size 40x25)
+        // Create buttons (size 50x25)
         zeroBtn = new Button(btnLabels[0]);
-        zeroBtn.setPrefSize(40,25);
+        zeroBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         oneBtn = new Button(btnLabels[1]);
-        oneBtn.setPrefSize(40,25);
+        oneBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         twoBtn = new Button(btnLabels[2]);
-        twoBtn.setPrefSize(40,25);
+        twoBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         threeBtn = new Button(btnLabels[3]);
-        threeBtn.setPrefSize(40,25);
+        threeBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         fourBtn = new Button(btnLabels[4]);
-        fourBtn.setPrefSize(40,25);
+        fourBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         fiveBtn = new Button(btnLabels[5]);
-        fiveBtn.setPrefSize(40,25);
+        fiveBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         sixBtn = new Button(btnLabels[6]);
-        sixBtn.setPrefSize(40,25);
+        sixBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         sevenBtn = new Button(btnLabels[7]);
-        sevenBtn.setPrefSize(40,25);
+        sevenBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         eightBtn = new Button(btnLabels[8]);
-        eightBtn.setPrefSize(40,25);
+        eightBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         nineBtn = new Button(btnLabels[9]);
-        nineBtn.setPrefSize(40,25);
+        nineBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         dotBtn = new Button(btnLabels[10]);
-        dotBtn.setPrefSize(40,25);
+        dotBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         addBtn = new Button(btnLabels[11]);
-        addBtn.setPrefSize(40,25);
+        addBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         subBtn = new Button(btnLabels[12]);
-        subBtn.setPrefSize(40,25);
+        subBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         mulBtn = new Button(btnLabels[13]);
-        mulBtn.setPrefSize(40,25);
+        mulBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         divBtn = new Button(btnLabels[14]);
-        divBtn.setPrefSize(40,25);
+        divBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         powBtn = new Button(btnLabels[15]);
-        powBtn.setPrefSize(40,25);
+        powBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         equalBtn = new Button(btnLabels[16]);
-        equalBtn.setPrefSize(40,25);
+        equalBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         sqrtBtn = new Button(btnLabels[17]);
-        sqrtBtn.setPrefSize(40,25);
+        sqrtBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         logBtn = new Button(btnLabels[18]);
-        logBtn.setPrefSize(40,25);
+        logBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         factBtn = new Button(btnLabels[19]);
-        factBtn.setPrefSize(40,25);
+        factBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         recipBtn = new Button(btnLabels[20]);
-        recipBtn.setPrefSize(40,25);
+        recipBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         signBtn = new Button(btnLabels[21]);
-        signBtn.setPrefSize(40,25);
+        signBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         mClearBtn = new Button(btnLabels[22]);
-        mClearBtn.setPrefSize(40,25);
+        mClearBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         mRecallBtn = new Button(btnLabels[23]);
-        mRecallBtn.setPrefSize(40,25);
+        mRecallBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         mAddBtn = new Button(btnLabels[24]);
-        mAddBtn.setPrefSize(40,25);
+        mAddBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         mSubBtn = new Button(btnLabels[25]);
-        mSubBtn.setPrefSize(40,25);
+        mSubBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         clearBtn = new Button(btnLabels[26]);
-        clearBtn.setPrefSize(40,25);
+        clearBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
         txtBtn = new Button(btnLabels[27]);
-        txtBtn.setPrefSize(40,25);
+        txtBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
+        reImBtn = new ToggleButton(btnLabels[28]);
+        reImBtn.setPrefSize(BTN_WIDTH, BTN_HEIGHT);
 
         // Bind actions to the number buttons
         oneBtn.setOnAction(e -> append("1"));
@@ -143,6 +157,7 @@ public class Calculator extends Application {
         signBtn.setOnAction(e -> handleToggleSign());
         clearBtn.setOnAction(e -> clearAll());
         txtBtn.setOnAction(e -> System.out.println("Result: " + textField.getText()));
+        reImBtn.setOnAction(e -> handleReIm());
 
         // Bind actions to memory operation buttons
         mAddBtn.setOnAction(e -> memoryAdd());
@@ -171,11 +186,12 @@ public class Calculator extends Application {
         gridPane.add(twoBtn, 2, 3);
         gridPane.add(threeBtn, 3, 3);
         gridPane.add(addBtn, 4, 3);
-        gridPane.add(clearBtn, 0, 4);
+        gridPane.add(reImBtn, 0, 4);
         gridPane.add(zeroBtn, 1, 4);
         gridPane.add(dotBtn, 2, 4);
         gridPane.add(signBtn, 3, 4);
         gridPane.add(recipBtn, 4, 4);
+        gridPane.add(clearBtn, 0, 5);
         gridPane.add(equalBtn, 2, 5);
         gridPane.add(txtBtn, 3,5);
         gridPane.add(factBtn,4, 5);
@@ -238,6 +254,7 @@ public class Calculator extends Application {
      */
     private void handleSqrt() {
         try {
+            double operand = Double.parseDouble(textField.getText());
             double ans = sqrt(Double.parseDouble(textField.getText()));
             // Infinity and overflow check
             if (Double.isInfinite(ans) || Double.isNaN(ans)) {
@@ -249,6 +266,9 @@ public class Calculator extends Application {
             }
             else {
                 textField.setText(String.valueOf(ans));
+            }
+            if (operand<0) {
+                textField.setText(textField.getText() + "i");
             }
             // Clear current operands and operation afterward
             currOp = "";
@@ -391,7 +411,19 @@ public class Calculator extends Application {
         x2 = 0;
         numPresent=false;
         currOp="";
+        reImBtn.setSelected(false);
         textField.setText("0");
+    }
+
+    private void handleReIm() {
+        if (!imaginaryOn) {
+            reImBtn.setSelected(true);
+            imaginaryOn = true;
+        }
+        else {
+            reImBtn.setSelected(false);
+            imaginaryOn = false;
+        }
     }
 
     /**
@@ -453,10 +485,12 @@ public class Calculator extends Application {
      * @return The result of sqrt(a)
      */
     public double sqrt(double a) {
-        if (a < 0) {
+        if (a < 0 && !imaginaryOn) {
             throw new ArithmeticException();
         }
-        return Math.pow(a,0.5);
+        else {
+            return Math.pow(Math.abs(a),0.5);
+        }
     }
 
     /**
